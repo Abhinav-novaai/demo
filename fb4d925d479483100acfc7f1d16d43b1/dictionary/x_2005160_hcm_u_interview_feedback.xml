@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="982f565147d483100acfc7f1d16d43e6" label="u_interview_feedback" max_length="40" name="x_2005160_hcm_u_interview_feedback" type="collection">
+        <element label="interviewer" max_length="32" name="interviewer" reference="sys_user" type="reference"/>
+        <element label="interview date" max_length="40" name="interview_date" type="glide_date"/>
+        <element choice="3" label="rating" max_length="40" name="rating" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="1" sequence="0" value="strong"/>
+                <element inactive_on_update="false" label="2" sequence="1" value="weak"/>
+            </choice>
+        </element>
+        <element label="candidate" max_length="32" name="candidate" reference="x_2005160_hcm_u_candidate" type="reference"/>
+        <index name="index">
+            <element name="candidate"/>
+        </index>
+        <index name="index2">
+            <element name="interviewer"/>
+        </index>
+    </element>
+</database>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_2005160_hcm.hcm utils</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>hcm utils</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var HCMUtils = Class.create();
+HCMUtils.prototype = {
+
+    initialize: function() {},
+
+    // ── CREATE REQUISITION ──────────────────────────────
+    createRequisition: function(jobTitle, department, openDate, status) {
+
+        if (!gs.hasRole('x_2005160_hcm.hcm_recruiter') && !gs.hasRole('admin')) {
+            return JSON.stringify({
+                status: 'error',
+                message: 'Unauthorized: hcm_recruiter role required'
+            });
+        }
+
+        try {
+            var gr = new GlideRecord('x_2005160_hcm_u_job_requisition');
+            gr.initialize();
+            gr.u_job_title  = jobTitle;
+            gr.u_department = department;
+            gr.u_open_date  = openDate;
+            gr.u_status     = status || 'open';
+            var sysId = gr.insert();
+
+            return JSON.stringify({
+                status : 'success',
+                message: 'Requisition created successfully',
+                data   : { sys_id: sysId, job_title: jobTitle }
+            });
+
+        } catch(e) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Failed: ' + e.message
+            });
+        }
+    },
+
+    // ── GET CANDIDATES ──────────────────────────────────
+    getCandidates: function(requisitionId) {
+
+        if (!gs.hasRole('x_2005160_hcm.hcm_recruiter') && !gs.hasRole('admin')) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Unauthorized: hcm_recruiter role required'
+            });
+        }
+
+        try {
+            var candidates = [];
+            var gr = new GlideRecord('x_2005160_hcm_u_candidate');
+            if (requisitionId) {
+                gr.addQuery('u_job_requisition', requisitionId);
+            }
+            gr.query();
+
+            while (gr.next()) {
+                candidates.push({
+                    sys_id   : gr.sys_id.toString(),
+                    full_name: gr.u_full_name.toString(),
+                    status   : gr.u_status.toString()
+                });
+            }
+
+            return JSON.stringify({
+                status: 'success',
+                data  : candidates
+            });
+
+        } catch(e) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Failed: ' + e.message
+            });
+        }
+    },
+
+    // ── UPDATE CANDIDATE ────────────────────────────────
+    updateCandidate: function(sysId, status) {
+
+        if (!gs.hasRole('x_2005160_hcm.hcm_recruiter') && !gs.hasRole('admin')) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Unauthorized: hcm_recruiter role required'
+            });
+        }
+
+        try {
+            var gr = new GlideRecord('x_2005160_hcm_u_candidate');
+            if (!gr.get(sysId)) {
+                return JSON.stringify({
+                    status : 'error',
+                    message: 'Candidate not found'
+                });
+            }
+            gr.u_status = status;
+            gr.update();
+
+            return JSON.stringify({
+                status : 'success',
+                message: 'Candidate updated successfully'
+            });
+
+        } catch(e) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Failed: ' + e.message
+            });
+        }
+    },
+
+    // ── DELETE RECORD ────────────────────────────────────
+    deleteRecord: function(tableName, sysId) {
+
+        if (!gs.hasRole('x_2005160_hcm.hcm_admin') && !gs.hasRole('admin')) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Unauthorized: hcm_admin role required to delete'
+            });
+        }
+
+        try {
+            var gr = new GlideRecord(tableName);
+            if (!gr.get(sysId)) {
+                return JSON.stringify({
+                    status : 'error',
+                    message: 'Record not found'
+                });
+            }
+            gr.deleteRecord();
+
+            return JSON.stringify({
+                status : 'success',
+                message: 'Record deleted successfully'
+            });
+
+        } catch(e) {
+            return JSON.stringify({
+                status : 'error',
+                message: 'Failed: ' + e.message
+            });
+        }
+    },
+
+    type: 'HCMUtils'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-04-16 10:47:30</sys_created_on>
+        <sys_id>39918b5547d883100acfc7f1d16d4390</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>hcm utils</sys_name>
+        <sys_package display_value="hcm" source="x_2005160_hcm">fb4d925d479483100acfc7f1d16d43b1</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="hcm">fb4d925d479483100acfc7f1d16d43b1</sys_scope>
+        <sys_update_name>sys_script_include_39918b5547d883100acfc7f1d16d4390</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-04-16 10:51:28</sys_updated_on>
+    </sys_script_include>
+</record_update>
